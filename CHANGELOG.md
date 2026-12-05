@@ -2,6 +2,10 @@
 
 Copied by the build from the <CHANGES> block of multiarray.plg; edit the .plg, not this file.
 
+## 2026.12.05a
+- Fix: the Disks tab no longer sets $row, a variable that Unraid's page layout also uses (the same kind of clash as $i in 2026.11.21a). It uses its own name now, so the layout's value stays as the layout set it.
+- The Disks tab shows a SATA or SAS drive's serial number also when lsblk gives none: it is then read from the drive's own identification page in the kernel (VPD page 0x80) or from udev, as it already was for NVMe drives.
+- After updating, nothing needs restarting.
 ## 2026.11.21a
 - Fix: on Unraid 7.4.0 the Settings > Multi Arrays page was blank. The page used a variable name ($i) that the 7.4.0 tab layout also uses as its tab counter, so PHP stopped with "Cannot increment array" before anything was drawn. The page now uses its own names. The Disks tab had the same clash with a number and is changed too.
 - Fix: on the Export and import tab, a request that failed (the session ended, a server error, no answer) left the page as it was, with no message. After Start array it stayed on "Starting..." with the button and the tick box switched off; after Start read-only parity check the button stayed switched off; and the two array lists stayed empty when they could not be loaded. Each now shows what failed and why (example: The start request failed: the server answered HTTP 500), and the controls work again. After a failed Start or check request, look at the array's Main tab first: the request may still have reached the server.

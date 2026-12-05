@@ -61,7 +61,7 @@ sleeping disk is not woken for them. <em>Details</em> shows every name the disk 
 <p><?=$u['confirmed'] ? 'Cabling confirmed.' : 'Cabling not confirmed: the bays follow the cabling of the unit the profile was measured on. Locate a disk and check that the light flashes in the bay shown below. If it does not, set which group of bays each controller of the card feeds and save.'?></p>
 <?endif;?>
 <div class="ma-d-grid" role="list" aria-label="<?=$mad_h($u['name'].' '.$u['unit'])?> bays">
-<?foreach ($u['front'] as $row) foreach ($row as $c): $dk = null;
+<?foreach ($u['front'] as $madRow) foreach ($madRow as $c): $dk = null;
   if ($c['key'] !== null) foreach ($mad['groups'] as $g) foreach ($g['disks'] as $d) if ($d['key'] === $c['key']) $dk = $d;?>
   <div role="listitem" class="ma-d-bay<?=$dk ? '' : ' ma-d-empty'?>"<?=$dk ? ' data-d-key="'.$mad_h($dk['key']).'"' : ''?>><b><?=$mad_h($c['bay'])?></b><?=$dk ? $mad_h($dk['device'].' '.$dk['role_label']).'<br>'.$mad_h($dk['size_text']) : 'empty'?></div>
 <?endforeach;?>
