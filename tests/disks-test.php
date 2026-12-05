@@ -1,7 +1,8 @@
 <?php
 /* Unit tests of include/disks.php (Disks tab) on fixture trees, no server needed:
- *  K: the server with the TL-D1600S calibrated on 2026-11-08 (kit/render/enclosure-fixture.php: nine single-device btrfs
- *     data disks, a cleared 3T disk, three blank SSDs) plus a main array and the flash on the board;
+ *  K: an example server with a TL-D1600S-type JBOD (kit/render/enclosure-fixture.php, host unraid-16bay-sata-jbod of
+ *     kit/render/hwfx: nine single-device btrfs data disks, a cleared 4T disk, two blank SSDs) plus a main array and the
+ *     flash on the board;
  *  P: small disk images in files, so the blank test and the parity XOR check read real bytes.
  * Run: php tests/disks-test.php   (exit 0 = all passed) */
 define('MA_TEST', 1);
@@ -90,7 +91,7 @@ $inv = ma_d_inventory($cx);
 same(array_column($inv['groups'], 'title'), ['Array 1 (main array)', 'Unassigned', 'Not usable'], 'groups: main array, unassigned, not usable');
 $g = array_column($inv['groups'], null, 'id');
 same(array_column($g['a1']['disks'], 'role_label'), ['Parity', 'Disk 1'], 'main array in slot order');
-same(count($g['free']['disks']), 13, 'the 13 enclosure disks are unassigned');
+same(count($g['free']['disks']), 12, 'the 12 enclosure disks are unassigned');
 same($g['unusable']['disks'][0]['role'], 'boot flash', 'the flash is not usable');
 $row = function ($dev) use ($inv) { foreach ($inv['groups'] as $gr) foreach ($gr['disks'] as $d) if ($d['device'] === $dev) return $d; return null; };
 same([$row('sda')['temp'], $row('sda')['smart']['state']], ['31 °C', 'healthy'], 'temperature and SMART health from Unraid\'s files');
@@ -98,7 +99,7 @@ same([$row('sdb')['temp'], $row('sdb')['smart']['state']], ['spun down', 'idle']
 same([$row('sdj')['smart']['state'], $row('sdj')['smart']['title']], ['error', 'Reallocated Sector Ct 8'], 'SMART error from a watched attribute');
 same($row('sde')['smart']['state'], 'failed', 'SMART failed from the health line');
 same($row('sdl')['bay'], 'QNAP TL-D1600S 1, HDD11 (cabling not confirmed)', 'bay from the profile, marked not confirmed');
-same($row('sdl')['controller'], '0000:03:00.0 [1b21:1164]', 'controller PCI address and id');
+same($row('sdl')['controller'], '0000:03:00.0 ahci [1b21:1164]', 'controller PCI address and id');
 same($row('sdl')['port'], 'ata22 (port 2)', 'ata port and its number on the controller');
 same($row('sda')['bay'], '', 'a board disk has no bay');
 $names = array_column($row('sdb')['names'], 1, 0);
@@ -118,14 +119,14 @@ same($row2 = (function () use ($cx) { foreach (ma_d_inventory($cx)['groups'] as 
 /* ---- detection: evidence and found arrays ---- */
 $READS = [];
 $det = ma_d_detect($cx);
-same($det['checked'], 13, '13 free disks checked (main array and flash left alone)');
+same($det['checked'], 12, '12 free disks checked (main array and flash left alone)');
 same(count($det['arrays']), 1, 'one found array');
 $a = $det['arrays'][0];
 same($a['title'], 'No parity, 9 data disks', 'nine single-device btrfs data disks, no parity');
 same(array_column($a['disks'], 'role'), ['disk1', 'disk2', 'disk3', 'disk4', 'disk5', 'disk6', 'disk7', 'disk8', 'disk9'], 'data slots suggested in device order');
 check(strpos($a['evidence'][0], 'MBR on the smaller and GPT on the larger disks') !== false, 'evidence: same start sector, MBR and GPT by size: '.$a['evidence'][0]);
 $oth = array_column($det['other'], null, 'device');
-same(array_keys($oth), ['sdd', 'sdg', 'sdh', 'sdk'], 'the cleared disk and the three SSDs are not part of it');
+same(array_keys($oth), ['sdg', 'sdh', 'sdk'], 'the cleared disk and the two SSDs are not part of it');
 same($oth['sdk']['kind'], 'blank', 'sdk: cleared, blank');
 check(strpos($oth['sdk']['text'], 'Cleared by Unraid and blank') === 0, 'sdk says cleared and blank: '.$oth['sdk']['text']);
 check(in_array('Partition table: MBR with Unraid\'s "cleared" mark (one entry of type 00 at sector 1, size ffffffff, nothing else).', $oth['sdk']['evidence'], true), 'sdk evidence names the cleared mark');
