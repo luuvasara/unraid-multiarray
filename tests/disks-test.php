@@ -1,6 +1,6 @@
 <?php
 /* Unit tests of include/disks.php (Disks tab) on fixture trees, no server needed:
- *  K: an example server with a TL-D1600S-type JBOD (kit/render/enclosure-fixture.php, host unraid-16bay-sata-jbod of
+ *  K: an example server with a TL-D1600S-type JBOD (kit/render/enclosure-fixture.php, host 16bay-sata-jbod of
  *     kit/render/hwfx: nine single-device btrfs data disks, a cleared 4T disk, two blank SSDs) plus a main array and the
  *     flash on the board;
  *  P: small disk images in files, so the blank test and the parity XOR check read real bytes.
